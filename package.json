@@ -1,0 +1,58 @@
+{
+  "name": "dao-zang-skill",
+  "description": "Installable bundle contributing the DaoZang offline retrieval & original-text extraction skill to DeepSeek Harness",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": {
+      "default": "./lib/index.js"
+    },
+    "./invariant": {
+      "default": "./lib/invariant.js"
+    },
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib/index.js",
+    "lib/invariant.js",
+    "cordis.patch.yml",
+    "assets"
+  ],
+  "scripts": {
+    "prepare": "tsdown",
+    "build": "tsdown",
+    "test": "node --test"
+  },
+  "author": "godners",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/godners/dao-zang-skill.git"
+  },
+  "homepage": "https://github.com/godners/dao-zang-skill#readme",
+  "bugs": {
+    "url": "https://github.com/godners/dao-zang-skill/issues"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "^4.0.1",
+    "@deepseek-ai/dsh-invariants": "^0.1.0-rc.5",
+    "@deepseek-ai/dsh-skill": "^0.1.0-rc.5"
+  },
+  "devDependencies": {
+    "@deepseek-ai/cordis": "^4.0.1",
+    "@deepseek-ai/dsh-invariants": "^0.1.0-rc.5",
+    "@deepseek-ai/dsh-skill": "^0.1.0-rc.5",
+    "@types/node": "^22.20.0",
+    "tsdown": "^0.22.2"
+  }
+}
