@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""
+r"""
 本地 bge-m3 模型下载/安装脚本 (离线语义检索用)
 ================================================
 默认从官方仓库拉取: https://huggingface.co/BAAI/bge-m3/ 的 onnx/ 导出
@@ -7,12 +7,16 @@
 
 用法:
     python setup_local_model.py [--dir 目标目录] [--base-url 镜像] [--quantized]
+    python setup_local_model.py --dir ... --cache D:\Manuals\中华道藏
 
     --dir        默认: <当前目录>/models/bge-m3
     --base-url   默认: https://huggingface.co; 国内可改 https://hf-mirror.com
                  (也可用环境变量 HF_ENDPOINT)
     --quantized  改下 Xenova/bge-m3 的 int8 量化版 (~543MB, CPU 推理快 2~4 倍,
                  检索质量损失很小)
+    --cache      本地缓存/工作区目录: 其中的 models/bge-m3 (或 bge-m3) 经
+                 SHA-256 校验 (依据 <仓库>/checksums/checksums.json) 通过后
+                 直接复制复用, 免在线下载; 校验不一致则正常下载。
 
 官方仓库文件 (repo: BAAI/bge-m3):
     onnx/model.onnx + onnx/model.onnx_data   模型 (FP32, 外部权重)
@@ -21,7 +25,10 @@
 
 断点续传: 已下载部分自动跳过 (按本地文件大小发 Range 请求)。
 """
+import hashlib
+import json
 import os
+import shutil
 import sys
 import time
 import argparse
@@ -29,6 +36,49 @@ import urllib.request
 import urllib.error
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+
+# 校验清单位于仓库根: <仓库>/checksums/checksums.json (本脚本位于 <仓库>/dao-zang/scripts/)
+REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+
+def load_manifest(path=None):
+    """载入校验清单 → dict; 不存在/解析失败返回 None"""
+    p = path or os.path.join(REPO_ROOT, "checksums", "checksums.json")
+    if not os.path.isfile(p):
+        return None
+    try:
+        with open(p, encoding="utf-8") as f:
+            m = json.load(f)
+        print(f"✅ 校验清单: {p} ({len(m.get('files', {}))} 个文件)")
+        return m
+    except Exception as e:
+        print(f"⚠️  checksums.json 解析失败 ({e!r}), 将不做哈希校验")
+        return None
+
+
+def sha256_file(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def copy_from_cache(cache, local, dest, manifest):
+    """缓存中目标文件哈希与清单一致 → 复制到 dest, 返回 True"""
+    if not cache or manifest is None:
+        return False
+    want = (manifest.get("files") or {}).get("model/" + local.replace(os.sep, "/"))
+    if not want or not want.startswith("sha256:"):
+        return False
+    for base in (os.path.join(cache, "models", "bge-m3"), os.path.join(cache, "bge-m3")):
+        p = os.path.join(base, local)
+        if os.path.isfile(p) and sha256_file(p) == want[7:]:
+            os.makedirs(os.path.dirname(dest) or ".", exist_ok=True)
+            shutil.copy2(p, dest)
+            print(f"  ✅ 本地缓存复用 (SHA-256 校验通过): {local}")
+            return True
+    return False
 
 # 官方仓库的 onnx/ 文件清单 (目标子目录 -> 远程路径)
 OFFICIAL_FILES = [
@@ -102,7 +152,16 @@ def main():
                          "国内可用 https://hf-mirror.com)")
     ap.add_argument("--quantized", action="store_true",
                     help="下载 Xenova/bge-m3 int8 量化版 (~543MB) 代替官方 FP32 (~2.2GB)")
+    ap.add_argument("--cache", default=None,
+                    help="本地缓存/工作区目录: 其中的 models/bge-m3 (或 bge-m3) "
+                         "经 SHA-256 校验通过后直接复制复用")
+    ap.add_argument("--checksums", default=None,
+                    help="校验清单 checksums.json 路径 (默认 <仓库>/checksums/checksums.json)")
     args = ap.parse_args()
+
+    manifest = load_manifest(args.checksums)
+    if args.cache:
+        print(f"本地缓存: {args.cache} (命中且 SHA-256 校验通过则直接复用)")
 
     base = args.base_url or os.environ.get("HF_ENDPOINT", "https://huggingface.co")
     target = args.dir or os.path.join(os.getcwd(), "models", "bge-m3")
@@ -123,6 +182,8 @@ def main():
         dest = os.path.join(target, local)
         if os.path.exists(dest):
             print(f"  ⏭ 已存在: {local}")
+            continue
+        if copy_from_cache(args.cache, local, dest, manifest):
             continue
         total_hint = None
         try:
