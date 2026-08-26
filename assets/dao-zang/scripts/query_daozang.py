@@ -21,7 +21,9 @@
               同模型同维度 (1024, cosine), 质量与在线 API 版一致, 完全离线。
     auto                  : 模型可用则 semantic, 否则 text。
 
---workspace: 指定道藏工作区目录 (含 ChromaDB/ 与 Markdowns/); 默认当前目录。
+--workspace: 指定道藏工作区目录 (含 ChromaDB/ 与 Markdowns/); 默认自动定位
+              (显式参数 > 环境变量 DAOZANG_WORKSPACE > 从当前目录或本脚本目录
+              向上找含 ChromaDB/ 的目录), 任意目录下直接运行即可。
              注意: chroma 1.5.9 在 Windows 下必须用相对路径打开, 脚本会
              先 chdir 到工作区。
 """
@@ -38,10 +40,43 @@ from extract_original import (replay_clean, locate_chunk, extract_window,
                               render_window, line_no, match_source_files)
 
 
+def _looks_like_ws(d):
+    """工作区判定: 必须同时含 ChromaDB/ 与 Markdowns/ (至少 1 个 .md),
+    避免把只有空 ChromaDB 目录的文件夹误判为工作区。"""
+    if not os.path.isdir(os.path.join(d, "ChromaDB")):
+        return False
+    md = os.path.join(d, "Markdowns")
+    if not os.path.isdir(md):
+        return False
+    return any(f.lower().endswith(".md") for f in os.listdir(md))
+
+
+def find_workspace(explicit=None):
+    """自动定位道藏工作区 (含 ChromaDB/ 与 Markdowns/)。
+    优先级: 显式参数 > 环境变量 DAOZANG_WORKSPACE > 从当前目录向上找 >
+    从本脚本所在目录向上找。找不到返回 None。
+    注: 显式参数/环境变量只校验 ChromaDB/ (宽松); 自动向上查找需两目录齐全。"""
+    cands = [explicit, os.environ.get("DAOZANG_WORKSPACE")]
+    for d in (os.getcwd(), os.path.dirname(os.path.abspath(__file__))):
+        while True:
+            if _looks_like_ws(d):
+                cands.append(d)
+                break
+            parent = os.path.dirname(d)
+            if parent == d:      # 已到盘符根
+                break
+            d = parent
+    for c in cands:
+        if c and os.path.isdir(os.path.join(c, "ChromaDB")):
+            return os.path.abspath(c)
+    return None
+
+
 def resolve_workspace(args):
-    ws = os.path.abspath(args.workspace or os.getcwd())
-    if not os.path.isdir(os.path.join(ws, "ChromaDB")):
-        print(f"❌ 未在 {ws} 下找到 ChromaDB/ 目录, 请用 --workspace 指定道藏工作区")
+    ws = find_workspace(args.workspace)
+    if ws is None:
+        print("❌ 未找到含 ChromaDB/ 的道藏工作区; 请用 --workspace 指定, "
+              "或设置环境变量 DAOZANG_WORKSPACE")
         sys.exit(1)
     os.chdir(ws)  # chroma 在 Windows 下需相对路径
     return ws
