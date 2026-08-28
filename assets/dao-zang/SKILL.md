@@ -12,12 +12,12 @@ user-invocable: true
 
 ## 运行前提
 
-- 目标目录必须是道藏工作区：含 `ChromaDB/`（数据库）与 `Markdowns/`（原文）。
-- 全新工作区可用 `install.ps1` 一键搭建（从 Hugging Face 数据集
-  `Godners/DaoZang` 拉取 markdowns + parquet 并离线重建向量库），或直接运行
-  `scripts/setup_workspace.py --dir <工作区>`（详见 `references/USAGE.md`）。
-- 脚本位于本 skill 的 `scripts/` 子目录；以 `--workspace <道藏工作区路径>` 指定
-  工作区（或先把工作目录切到该工作区）。
+- 道藏工作区：含 `ChromaDB/`（数据库）与 `Markdowns/`（原文）。
+- 工作区**自动定位**（三个脚本均支持，无需指定 `--workspace`）：
+  `--workspace` 参数 > 环境变量 `DAOZANG_WORKSPACE` > 从当前目录向上找 > 从本
+  skill 的 `scripts/` 目录向上找。自动查找要求候选目录**同时含 `ChromaDB/` 与
+  `Markdowns/`（≥1 个 .md）**，避免把残留空库误判为工作区；显式指定则只校验
+  `ChromaDB/`。任意目录直接运行。
 - 三个引擎，均不联网、不调用嵌入 API：
   - `text`（默认/零依赖）：ChromaDB 内置全文过滤 + 词频/IDF 排序。首次查询需
     数秒暖机（进程内构建倒排索引），之后每次约 1 秒。
@@ -26,27 +26,49 @@ user-invocable: true
   - `auto`：本地模型可用则 semantic，否则 text。
 - 运行 `--original`（原文提取）或 `--engine semantic` 时需要读取 Markdowns/ 或
   模型文件；所有结果都会给出 `source`（= Markdowns/ 下的原文件名）便于溯源。
+- 全新工作区可用 `scripts/setup_workspace.py --dir <工作区>` 一键搭建：从
+  Hugging Face 数据集 `Godners/DaoZang` 拉取 parquet 分片（含 bge-m3 向量，
+  完全离线重建 ChromaDB，不调用嵌入 API）。`--local-markdowns <目录>` 可指定
+  本地 markdowns 源；`--cache <目录>` 可复用本地已有数据（SHA-256 校验）。
+  安装包形态见各版本 README（v1 全量直接复制 / v2 HF 下载 / v3 GitHub 克隆）。
 
 ## 使用步骤
 
-1. 找到道藏工作区（例如 `D:\Manuals\中华道藏`），确认含 `ChromaDB/`。
-2. 执行（把 `<WS>` 换成实际路径；下同）：
+1. **一键启动器（推荐）**：`scripts\daozang.cmd` 自动定位 Python
+   （`DAOZANG_PYTHON` > `py -3` > `python`）与工作区，任意目录直接调用：
 
-```powershell
-python <skill>/scripts/query_daozang.py "周天火候" 5 --workspace <WS>
-python <skill>/scripts/query_daozang.py "清静经 天地悉皆归" 3 --source 清静妙经 --workspace <WS>
-python <skill>/scripts/query_daozang.py "内丹修炼" 3 --original --workspace <WS>
-python <skill>/scripts/query_daozang.py "周天火候" 3 --engine semantic --workspace <WS>
-```
+   ```powershell
+   <skill>\scripts\daozang.cmd check [--selftest]   # 便携自检（--selftest 加真实冒烟查询）
+   <skill>\scripts\daozang.cmd query "周天火候" 5
+   <skill>\scripts\daozang.cmd query "清静经 天地悉皆归" 3 --source 清静妙经
+   <skill>\scripts\daozang.cmd query "内丹修炼" 3 --original
+   <skill>\scripts\daozang.cmd extract 清静经 --list
+   <skill>\scripts\daozang.cmd extract 太上老君说常清静妙经 0 --context 300
+   <skill>\scripts\daozang.cmd help
+   ```
 
-3. 按块序号提取某段原文（不进向量检索，纯按文件名+块号）：
+2. **直接调用 Python 脚本**（等价，可带 `--workspace` 或 `DAOZANG_WORKSPACE`）：
 
-```powershell
-python <skill>/scripts/extract_original.py 清静经 --list --workspace <WS>
-python <skill>/scripts/extract_original.py 太上老君说常清静妙经 0 --context 300 --workspace <WS>
-```
+   ```powershell
+   python <skill>/scripts/query_daozang.py "周天火候" 5
+   python <skill>/scripts/query_daozang.py "清静经 天地悉皆归" 3 --source 清静妙经
+   python <skill>/scripts/query_daozang.py "内丹修炼" 3 --original
+   python <skill>/scripts/query_daozang.py "周天火候" 3 --engine semantic
+   python <skill>/scripts/query_daozang.py "周天火候" 3 --engine text
+   ```
 
-4. 语义引擎的本地模型（可选）：若 `models/bge-m3` 下没有模型文件，先执行
+3. **便携自检**（新环境/报错时先跑这个）：
+
+   ```powershell
+   python <skill>/scripts/check_env.py          # 静态检查（零第三方依赖）
+   python <skill>/scripts/check_env.py --selftest   # 额外真实检索冒烟测试
+   python <skill>/scripts/check_env.py --json       # 机器可读输出
+   ```
+
+4. 按块序号提取某段原文（不进向量检索，纯按文件名+块号）：
+   `python <skill>/scripts/extract_original.py 清静经 --list`
+
+5. 语义引擎的本地模型（可选）：若 `models/bge-m3` 下没有模型文件，先执行
    `python <skill>/scripts/setup_local_model.py --dir <WS>\models\bge-m3`
    （从 hf-mirror.com 下载约 543MB 量化版，支持断点续传；海外可加 `--base-url https://huggingface.co`）。
    也可用环境变量 `DAOZANG_EMBED_MODEL` 指向已有模型目录。

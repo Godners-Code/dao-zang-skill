@@ -1,7 +1,7 @@
 {
   "name": "dao-zang-skill",
-  "description": "Installable bundle contributing the DaoZang offline retrieval & original-text extraction skill to DeepSeek Harness",
-  "version": "0.1.0",
+  "description": "Installable bundle contributing the DaoZang offline retrieval & original-text extraction skill to DeepSeek Harness (v2.0: launcher + self-check + workspace setup)",
+  "version": "2.0.0",
   "type": "module",
   "main": "lib/index.js",
   "exports": {
