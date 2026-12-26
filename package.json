@@ -1,42 +1,41 @@
 {
   "name": "dao-zang-skill",
-  "description": "Installable bundle contributing the DaoZang offline retrieval & original-text extraction skill to DeepSeek Harness (v2.0: launcher + self-check + workspace setup)",
-  "version": "2.0.0",
+  "description": "Installable bundle contributing the DaoZang offline retrieval & original-text extraction skill to DeepSeek Harness (v2.1: DSH 0.3 bundle, launcher + self-check + workspace setup)",
+  "version": "2.1.0",
   "type": "module",
   "main": "lib/index.js",
   "exports": {
     ".": {
       "default": "./lib/index.js"
     },
-    "./invariant": {
-      "default": "./lib/invariant.js"
-    },
     "./cordis.patch.yml": "./cordis.patch.yml",
     "./package.json": "./package.json"
   },
   "files": [
     "lib/index.js",
-    "lib/invariant.js",
     "cordis.patch.yml",
     "assets"
   ],
   "scripts": {
     "prepare": "tsdown",
     "build": "tsdown",
-    "test": "node --test"
+    "pretest": "npm run build",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node test/provider.test.mjs"
   },
   "author": "godners",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/godners/dao-zang-skill.git"
+    "url": "git+https://github.com/Godners-Code/dao-zang-skill.git"
   },
-  "homepage": "https://github.com/godners/dao-zang-skill#readme",
+  "homepage": "https://github.com/Godners-Code/dao-zang-skill#readme",
   "bugs": {
-    "url": "https://github.com/godners/dao-zang-skill/issues"
+    "url": "https://github.com/Godners-Code/dao-zang-skill/issues"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=20",
+    "dsh": "^0.3.0-rc.5"
   },
   "dsh": {
     "bundle": {
@@ -44,15 +43,14 @@
     }
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "^4.0.1",
-    "@deepseek-ai/dsh-invariants": "^0.1.0-rc.5",
-    "@deepseek-ai/dsh-skill": "^0.1.0-rc.5"
+    "@deepseek-ai/cordis": "^4.2.1",
+    "@deepseek-ai/dsh-skill": "^0.3.0-rc.5"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "^4.0.1",
-    "@deepseek-ai/dsh-invariants": "^0.1.0-rc.5",
-    "@deepseek-ai/dsh-skill": "^0.1.0-rc.5",
+    "@deepseek-ai/cordis": "^4.2.1",
+    "@deepseek-ai/dsh-skill": "^0.3.0-rc.5",
     "@types/node": "^22.20.0",
-    "tsdown": "^0.22.2"
+    "tsdown": "^0.22.2",
+    "typescript": "~5.9.3"
   }
 }

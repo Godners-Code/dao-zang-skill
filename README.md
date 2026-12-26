@@ -8,6 +8,15 @@ by keyword or semantics, and extract exact original text from the source
 Markdown with line numbers and hit markers. Fully offline — no embedding API,
 no network needed for retrieval.
 
+## Compatibility
+
+- **v2.1.0**: targets DSH `^0.3.0-rc.5` (verified against DSH 0.3.0-rc.5).
+  Removes the retired `@deepseek-ai/dsh-invariants` dependency and the
+  `./invariant` entry point, and declares the supported DSH range in
+  `package.json` via `engines.dsh` so the plugin market can evaluate
+  compatibility.
+- Users still on DSH 0.1.x should stay on v2.0.0.
+
 ## Install
 
 ```sh

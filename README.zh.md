@@ -7,13 +7,20 @@
 《中华道藏》《正统道藏》28.5 万段经文，并从原始 Markdown 精确提取原文
 （带行号与命中标记）。**检索完全离线**：不调用任何嵌入 API、不需要网络。
 
+## 兼容性
+
+- **v2.1.0**：适配 DSH `^0.3.0-rc.5`（已在本机 DSH 0.3.0-rc.5 验证）。移除 DSH
+  已废弃的 `@deepseek-ai/dsh-invariants` 依赖与 `./invariant` 入口，并在
+  `package.json` 的 `engines.dsh` 中声明兼容范围，插件市场可据此判断兼容性。
+- 仍在使用 DSH 0.1.x 的用户请继续使用 v2.0.0。
+
 ## 安装
 
 ```sh
 dsh plugin --profile web add dao-zang-skill
 ```
 
-或从源码安装：`dsh plugin --profile web add https://github.com/godners/dao-zang-skill`
+或从源码安装：`dsh plugin --profile web add https://github.com/Godners-Code/dao-zang-skill`
 
 ## 功能
 

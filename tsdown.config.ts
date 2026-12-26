@@ -7,7 +7,7 @@ import { defineConfig } from 'tsdown'
  * stay external so the runtime resolves them from the installing profile.
  */
 export default defineConfig({
-  entry: ['src/index.ts', 'src/invariant.ts'],
+  entry: ['src/index.ts'],
   outDir: 'lib',
   format: ['esm'],
   platform: 'node',
