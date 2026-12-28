@@ -7,7 +7,7 @@ import SkillRegistry from '@deepseek-ai/dsh-skill'
 
 import * as plugin from '../lib/index.js'
 
-test('registers the bundled dao-zang skill on the DSH 0.3 skills service', async () => {
+test('registers the bundled dao-zang skill on the DSH 0.4 skills service', async () => {
   const ctx = new Context()
   await ctx.plugin(SkillRegistry)
   await ctx.plugin(plugin)
@@ -33,12 +33,13 @@ test('registers the bundled dao-zang skill on the DSH 0.3 skills service', async
   )
 })
 
-test('package metadata targets DSH 0.3 without retired invariants', async () => {
+test('package metadata targets DSH 0.4 without retired invariants', async () => {
   const pkg = JSON.parse(
     await readFile(new URL('../package.json', import.meta.url), 'utf8'),
   )
-  assert.equal(pkg.engines.dsh, '^0.3.0-rc.5')
-  assert.equal(pkg.peerDependencies['@deepseek-ai/dsh-skill'], '^0.3.0-rc.5')
+  assert.equal(pkg.engines.dsh, '^0.4.0-rc.1')
+  assert.equal(pkg.peerDependencies['@deepseek-ai/cordis'], '^4.3.0')
+  assert.equal(pkg.peerDependencies['@deepseek-ai/dsh-skill'], '^0.4.0-rc.1')
   assert.equal(pkg.peerDependencies['@deepseek-ai/dsh-invariants'], undefined)
   assert.equal(pkg.exports['./invariant'], undefined)
   assert.equal(pkg.files.includes('lib/invariant.js'), false)

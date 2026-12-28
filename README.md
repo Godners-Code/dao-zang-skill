@@ -10,7 +10,10 @@ no network needed for retrieval.
 
 ## Compatibility
 
-- **v2.1.0**: targets DSH `^0.3.0-rc.5` (verified against DSH 0.3.0-rc.5).
+- **v2.2.0**: targets DSH `^0.4.0-rc.1` (verified against DSH 0.4.0-rc.1),
+  with Cordis `^4.3.0` and `@deepseek-ai/dsh-skill` `^0.4.0-rc.1`.
+  Users still on DSH 0.3.x should stay on v2.1.0.
+- **v2.1.0**: targets DSH `^0.3.0-rc.5`.
   Removes the retired `@deepseek-ai/dsh-invariants` dependency and the
   `./invariant` entry point, and declares the supported DSH range in
   `package.json` via `engines.dsh` so the plugin market can evaluate

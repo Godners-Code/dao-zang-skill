@@ -9,7 +9,11 @@
 
 ## 兼容性
 
-- **v2.1.0**：适配 DSH `^0.3.0-rc.5`（已在本机 DSH 0.3.0-rc.5 验证）。移除 DSH
+- **v2.2.0**：适配 DSH `^0.4.0-rc.1`（已在本机 DSH 0.4.0-rc.1 验证），依赖
+  Cordis `^4.3.0` 与 `@deepseek-ai/dsh-skill` `^0.4.0-rc.1`，并在
+  `package.json` 中更新兼容范围，插件市场可据此判断兼容性。
+- 仍在使用 DSH 0.3.x 的用户请继续使用 v2.1.0。
+- **v2.1.0**：适配 DSH `^0.3.0-rc.5`。移除 DSH
   已废弃的 `@deepseek-ai/dsh-invariants` 依赖与 `./invariant` 入口，并在
   `package.json` 的 `engines.dsh` 中声明兼容范围，插件市场可据此判断兼容性。
 - 仍在使用 DSH 0.1.x 的用户请继续使用 v2.0.0。

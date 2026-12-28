@@ -1,7 +1,7 @@
 {
   "name": "dao-zang-skill",
-  "description": "Installable bundle contributing the DaoZang offline retrieval & original-text extraction skill to DeepSeek Harness (v2.1: DSH 0.3 bundle, launcher + self-check + workspace setup)",
-  "version": "2.1.0",
+  "description": "Installable bundle contributing the DaoZang offline retrieval & original-text extraction skill to DeepSeek Harness (v2.2: DSH 0.4 bundle, launcher + self-check + workspace setup)",
+  "version": "2.2.0",
   "type": "module",
   "main": "lib/index.js",
   "exports": {
@@ -35,7 +35,7 @@
   },
   "engines": {
     "node": ">=20",
-    "dsh": "^0.3.0-rc.5"
+    "dsh": "^0.4.0-rc.1"
   },
   "dsh": {
     "bundle": {
@@ -43,12 +43,12 @@
     }
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "^4.2.1",
-    "@deepseek-ai/dsh-skill": "^0.3.0-rc.5"
+    "@deepseek-ai/cordis": "^4.3.0",
+    "@deepseek-ai/dsh-skill": "^0.4.0-rc.1"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "^4.2.1",
-    "@deepseek-ai/dsh-skill": "^0.3.0-rc.5",
+    "@deepseek-ai/cordis": "^4.3.0",
+    "@deepseek-ai/dsh-skill": "^0.4.0-rc.1",
     "@types/node": "^22.20.0",
     "tsdown": "^0.22.2",
     "typescript": "~5.9.3"
